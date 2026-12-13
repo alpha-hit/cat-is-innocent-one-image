@@ -14,11 +14,18 @@ deterministic. The scene is rendered at 2x and downscaled for clean
 anti-aliased edges.
 
 Usage:
-    python3 main.py [--out PATH]     (default: cat-innocent.png)
+    python3 main.py [--out PATH]
+
+Without --out, the PNG is written as cat-innocent.png inside
+$MAKEFUN_OUTPUT_DIR when that environment variable is set (the
+make.fun grader runs with a read-only working directory and points
+MAKEFUN_OUTPUT_DIR at its writable output folder), otherwise in the
+current directory.
 """
 
 import argparse
 import math
+import os
 
 from PIL import Image, ImageDraw
 
@@ -345,11 +352,16 @@ def main():
     parser = argparse.ArgumentParser(
         description="Draw 'The Domino Alibi': an innocent cat, "
                     "a toppled chain of dominoes.")
-    parser.add_argument("--out", default="cat-innocent.png",
-                        help="output PNG path (default: cat-innocent.png)")
+    parser.add_argument(
+        "--out", default=None,
+        help="output PNG path (default: cat-innocent.png inside "
+             "$MAKEFUN_OUTPUT_DIR if set, else the current directory)")
     args = parser.parse_args()
-    render(args.out)
-    print(f"wrote {args.out} ({W}x{H})")
+    out_path = args.out or os.path.join(
+        os.environ.get("MAKEFUN_OUTPUT_DIR", "."), "cat-innocent.png")
+    render(out_path)
+    os.chmod(out_path, 0o644)
+    print(f"wrote {out_path} ({W}x{H})")
 
 
 if __name__ == "__main__":
